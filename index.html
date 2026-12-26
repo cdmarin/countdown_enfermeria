@@ -15,6 +15,10 @@
 <body>
     <!-- Dibujos de enfermería -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <symbol id="timbre" viewBox="0 0 64 64"><path class="relleno" d="M32 9a15 15 0 0 1 15 15v11l6 11H11l6-11V24A15 15 0 0 1 32 9z"/><path d="M32 9a15 15 0 0 1 15 15v11l6 11H11l6-11V24A15 15 0 0 1 32 9zM32 9V5M26 52a6 6 0 0 0 12 0"/></symbol>
+        <symbol id="carpeta" viewBox="0 0 64 64"><rect class="relleno" x="13" y="12" width="38" height="46" rx="6"/><path d="M24 12h-5a6 6 0 0 0-6 6v34a6 6 0 0 0 6 6h26a6 6 0 0 0 6-6V18a6 6 0 0 0-6-6h-5"/><rect x="24" y="7" width="16" height="10" rx="4"/><path d="M22 30l4 4 7-8M22 46h20"/></symbol>
+        <symbol id="taza-color" viewBox="0 0 64 64"><path d="M44 31h3a7 7 0 0 1 0 14h-3"/><path class="relleno" d="M12 26h32v17a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10z"/><path d="M12 26h32v6H12z" fill="#8a5a3c" stroke="none"/><path d="M12 26h32v17a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10z"/><path d="M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8"/></symbol>
+        <symbol id="guante" viewBox="0 0 64 64"><path class="relleno" d="M23 53C15 49 12 42 12 34L11 20c-.400-6 7-7 7.700-1L20 29l.500-18c.200-6.500 8.500-6.500 8.700 0L30 27l2-18c.600-6 8.600-5 8.200 1l-.700 18L43 15c1.500-5.500 8.500-3.500 7.500 2L48 33c.500 3 1.500 3 3 1l4-4.500c4-4 8.500.500 5.500 4.500L52 46c-3 4.500-7 6.500-11 7z"/><path d="M23 53C15 49 12 42 12 34L11 20c-.400-6 7-7 7.700-1L20 29l.500-18c.200-6.500 8.500-6.500 8.700 0L30 27l2-18c.600-6 8.600-5 8.200 1l-.700 18L43 15c1.500-5.500 8.500-3.500 7.500 2L48 33c.500 3 1.500 3 3 1l4-4.500c4-4 8.500.500 5.500 4.500L52 46c-3 4.500-7 6.500-11 7z"/><rect class="relleno" x="20" y="53" width="24" height="7" rx="3.500"/><rect x="20" y="53" width="24" height="7" rx="3.500"/><path d="M18 38c.500 4 2.500 6 5 8"/></symbol>
         <symbol id="fonendo" viewBox="0 0 64 64"><path class="relleno" d="M12 8v14a12 12 0 0 0 24 0V8z"/><path d="M17 8h-5v14a12 12 0 0 0 24 0V8h-5M24 34v8a12 12 0 0 0 24 0v-5"/><circle class="relleno" cx="48" cy="30" r="7"/><circle cx="48" cy="30" r="7"/></symbol>
         <symbol id="capsula" viewBox="0 0 64 64"><g transform="rotate(-40 32 32)"><path class="relleno" d="M32 21h14a11 11 0 0 1 0 22H32z"/><rect x="7" y="21" width="50" height="22" rx="11"/><path d="M32 21v22"/></g></symbol>
         <symbol id="taza" viewBox="0 0 64 64"><path class="relleno" d="M12 26h32v16a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10z"/><path d="M12 26h32v16a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10zM44 30h3a7 7 0 0 1 0 14h-3M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8"/></symbol>
@@ -70,6 +74,30 @@
             </div>
         </div>
 
+        <!-- Minijuegos (juegos.js) -->
+        <div id="game-panel" class="settings-panel game-panel hidden" role="dialog" aria-label="Minijuego">
+            <div class="game-head">
+                <strong id="game-score" class="game-score">0</strong>
+                <div class="game-track"><div id="game-bar" class="game-bar"></div></div>
+                <button type="button" id="game-close" class="game-close" aria-label="Cerrar el juego">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+            </div>
+            <div id="game-stage" class="game-stage">
+                <div id="game-cover" class="game-cover" aria-live="polite">
+                    <div class="game-intro">
+                        <div id="game-icon" class="game-icon"></div>
+                        <strong id="game-result" class="game-result"></strong>
+                        <h2 id="game-title"></h2>
+                        <p id="game-text"></p>
+                        <p id="game-note" class="game-note"></p>
+                    </div>
+                    <button type="button" id="game-start" class="btn btn-primary game-go">Empezar</button>
+                    <button type="button" id="game-next" class="btn game-other">Otro juego</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Main Card -->
         <section class="card">
             <header class="card-header">
@@ -121,10 +149,17 @@
             </div>
 
             <!-- Motivation Message -->
-            <p id="motivational-message" class="message-text">Cargando tu guardia...</p>
+            <p id="motivational-message" class="message-text" aria-live="polite">Cargando tu guardia...</p>
+
+            <div class="fun-row">
+                <button type="button" id="btn-cheer" class="btn-fun">Ánimos</button>
+                <button type="button" id="btn-coffee" class="btn-fun"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#taza" /></svg><span id="coffee-label">Café</span></button>
+                <button type="button" id="btn-play" class="btn-fun">Jugar</button>
+            </div>
         </section>
     </main>
 
     <script src="app.js"></script>
+    <script src="juegos.js"></script>
 </body>
 </html>

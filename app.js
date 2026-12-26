@@ -383,6 +383,48 @@ const PHRASES = [
 ];
 
 
+// Botón «Necesito ánimos»: respuestas de broma
+const CHEERS = [
+    "Ánimo: peor lo tiene la impresora de planta, que lleva así desde 2009. 🖨️",
+    "Respira. El busca huele el miedo. 📟👃",
+    "Tú puedes con todo. Con la sábana bajera quizá no, pero con lo demás sí. 🛏️",
+    "Piensa que cada minuto que pasa cobras. Poco, pero cobras. 💸",
+    "Eres imprescindible. Sobre todo para encontrar las llaves del almacén. 🔑",
+    "Nadie ha visto a nadie correr con zuecos con tanta dignidad. 👟💨",
+    "Los ánimos están en camino. Los trae celador, así que dales un ratito. 🛗",
+    "Tu petición de ánimos es importante. Eres la número 47 en la cola. ☎️🎶",
+    "Ánimos pautados: uno cada ocho horas y de rescate si suena el timbre. 📋",
+    "Si te escondes en el almacén, que sea en el de los sueros: hay más sitio. 📦",
+    "Vas genial. Lo dice un botón, que no cobra por mentir. 🔘",
+    "Has pulsado un botón pidiendo ayuda. Ahora ya sabes lo que sienten ellos. 🔔😏",
+    "Fuerza: en algún lugar hay alguien montando un mueble sin instrucciones. 🪛",
+    "Tranquila, que el pelo así también se lleva. En algún sitio. 💇‍♀️",
+    "Informe de ánimos: constantes estables, ojeras en evolución. 📈",
+    "Siéntate un minuto. Sonará algo en cuanto lo hagas, pero siéntate. 🪑",
+    "Se ha avisado a los ánimos de guardia. No cogen el teléfono. 📞",
+    "Lo tuyo no es cansancio, es modo ahorro de energía. 🔋",
+    "Hoy has andado tanto que el podómetro ha pedido la baja. 👣",
+    "Ánimo, que lo del turno tranquilo era mentira, pero lo de que acaba es verdad. ⏳",
+    "Recuerda: si nadie lo ha visto caer al suelo, tampoco era tu boli bueno. 🖊️",
+    "Aquí tienes un ánimo genérico. Mismo principio activo que el de marca. 💊",
+    "Con esa cara de sueño también se salvan guardias. Demostrado. 😴✅",
+    "Pide un deseo. Si es «que no entre ningún ingreso», no lo digas en voz alta. 🤫"
+];
+
+// Botón «Café»: un mensaje por cada taza de la guardia
+const COFFEES = [
+    "Primer café. Ya puedes hablar con personas. ☕",
+    "Segundo café. Las constantes vuelven a la normalidad. ☕📈",
+    "Tercer café. Oyes los timbres antes de que suenen. 🔔👂",
+    "Cuarto café. Acabas de saludar a un perchero. 🧥👋",
+    "Quinto café. El boli escribe solo. 🖊️💨",
+    "Sexto café. La máquina ya te tutea. 🤝",
+    "Séptimo café. Parpadeas por turnos. 👁️",
+    "Octavo café. Ya no andas: vibras. 📳",
+    "Noveno café. Hueles los colores. 🌈👃",
+    "Décimo café. Has terminado la guardia de mañana. 🕰️"
+];
+
 // Elementos del DOM
 const hoursEl = document.getElementById('hours');
 const minutesEl = document.getElementById('minutes');
@@ -413,6 +455,10 @@ const dayOtherTextEl = document.getElementById('day-other-text');
 const hoursWheelEl = document.getElementById('wheel-hours');
 const minutesWheelEl = document.getElementById('wheel-minutes');
 const settingsSummaryEl = document.getElementById('settings-summary');
+
+const btnCheer = document.getElementById('btn-cheer');
+const btnCoffee = document.getElementById('btn-coffee');
+const coffeeLabelEl = document.getElementById('coffee-label');
 
 // Variables de estado
 let startTime, endTime;
@@ -487,7 +533,7 @@ function updateCountdown() {
         progressPercentEl.textContent = "0% completado";
         progressTextEl.textContent = "Guardia futura";
         
-        motivationalMessageEl.textContent = `¡Falta poco! Tu guardia comienza el ${formatDisplayDate(startTime)}.`;
+        showPhrase(`¡Falta poco! Tu guardia comienza el ${formatDisplayDate(startTime)}.`);
         return;
     }
 
@@ -508,7 +554,7 @@ function updateCountdown() {
         }
         
         const phraseObj = PHRASES[finishedIndex][currentPhraseIndex];
-        motivationalMessageEl.textContent = phraseObj.text;
+        showPhrase(phraseObj.text);
         
         if (intervalId) {
             clearInterval(intervalId);
@@ -560,12 +606,94 @@ function updateCountdown() {
     }
 
     const phraseObj = PHRASES[rangeIndex][currentPhraseIndex];
-    motivationalMessageEl.textContent = phraseObj.text;
+    showPhrase(phraseObj.text);
+}
+
+// Mensajes de los botones: sustituyen un rato a la frase de la guardia
+const JOKE_TIME = 30000;
+let jokeUntil = 0;
+let jokeTimer = null;
+
+function showPhrase(text) {
+    if (Date.now() >= jokeUntil) motivationalMessageEl.textContent = text;
+}
+
+function showJoke(text) {
+    jokeUntil = Date.now() + JOKE_TIME;
+    clearTimeout(jokeTimer);
+    jokeTimer = setTimeout(updateCountdown, JOKE_TIME + 50);
+    motivationalMessageEl.textContent = text;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        motivationalMessageEl.animate(
+            [{ transform: 'scale(0.92)', opacity: 0.3 }, { transform: 'scale(1.03)', opacity: 1, offset: 0.6 }, { transform: 'none' }],
+            { duration: 280, easing: 'ease-out' }
+        );
+    }
+}
+
+// Los ánimos salen barajados: no se repite ninguno hasta haberlos visto todos
+let cheerDeck = [];
+btnCheer.addEventListener('click', () => {
+    if (!cheerDeck.length) {
+        cheerDeck = CHEERS.map(text => ({ text, order: Math.random() }))
+            .sort((a, b) => a.order - b.order)
+            .map(item => item.text);
+    }
+    showJoke(cheerDeck.pop());
+});
+
+// Los cafés se cuentan por guardia y se guardan en el móvil
+function readCoffees() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('guardia_cafes'));
+        return saved && saved.end === endTime.getTime() ? saved.count : 0;
+    } catch {
+        return 0;
+    }
+}
+
+function renderCoffees() {
+    const count = readCoffees();
+    coffeeLabelEl.textContent = count ? `Café (${count})` : 'Café';
+}
+
+btnCoffee.addEventListener('click', () => {
+    const count = readCoffees() + 1;
+    localStorage.setItem('guardia_cafes', JSON.stringify({ end: endTime.getTime(), count }));
+    renderCoffees();
+    showJoke(COFFEES[count - 1] || `Café número ${count}. La cafetera ha pedido el relevo. 🏳️`);
+    rainCoffee(Math.min(10 + count * 2, 30));
+});
+
+function rainCoffee(cups) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Con muchos toques seguidos no se acumulan tazas sin fin
+    cups = Math.min(cups, 60 - document.querySelectorAll('.taza-cae').length);
+    for (let i = 0; i < cups; i++) {
+        const cup = document.querySelector('#btn-coffee svg').cloneNode(true);
+        const size = 34 + Math.random() * 38;
+        const x = Math.random() * (window.innerWidth - size);
+        const drift = (Math.random() - 0.5) * 120;
+        const spin = (Math.random() - 0.5) * 540;
+        cup.setAttribute('class', 'taza-cae');
+        cup.style.width = cup.style.height = `${size}px`;
+        document.body.append(cup);
+        cup.animate([
+            { transform: `translate(${x}px, ${-size * 1.5}px) rotate(0deg)` },
+            { transform: `translate(${x + drift}px, ${window.innerHeight + size}px) rotate(${spin}deg)` }
+        ], {
+            duration: 1500 + Math.random() * 1300,
+            delay: Math.random() * 700,
+            easing: 'cubic-bezier(0.45, 0.05, 0.85, 0.6)',
+            fill: 'both'
+        }).onfinish = () => cup.remove();
+    }
 }
 
 // Iniciar contador
 function startApp() {
     initDates();
+    renderCoffees();
     updateCountdown();
     
     if (intervalId) clearInterval(intervalId);
@@ -756,7 +884,7 @@ function startBackground() {
             card: wide.matches ? cardEl.getBoundingClientRect() : null,
             numbers: wide.matches ? null : numbersEl.getBoundingClientRect()
         };
-        const scale = wide.matches ? 1.25 : Math.min(1, Math.max(0.55, (bottom - top) / 430));
+        const scale = wide.matches ? 1.25 : Math.min(1, Math.max(0.4, (bottom - top) / 430));
         items.forEach(item => {
             item.size = item.base * scale;
             item.r = item.size * 0.62; // incluye el giro
