@@ -2,34 +2,36 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#d5e8e4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0c2423" media="(prefers-color-scheme: dark)">
     <title>Mi Guardia - Cuenta Atrás</title>
-    <!-- Google Fonts: Outfit and Inter -->
+    <!-- Google Fonts: Rubik -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- Floating background decorative elements -->
-    <div class="decorations">
-        <!-- Glowing gradient blobs -->
-        <div class="glow-blob blob-1"></div>
-        <div class="glow-blob blob-2"></div>
+    <!-- Dibujos de enfermería -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <symbol id="fonendo" viewBox="0 0 64 64"><path class="relleno" d="M12 8v14a12 12 0 0 0 24 0V8z"/><path d="M17 8h-5v14a12 12 0 0 0 24 0V8h-5M24 34v8a12 12 0 0 0 24 0v-5"/><circle class="relleno" cx="48" cy="30" r="7"/><circle cx="48" cy="30" r="7"/></symbol>
+        <symbol id="capsula" viewBox="0 0 64 64"><g transform="rotate(-40 32 32)"><path class="relleno" d="M32 21h14a11 11 0 0 1 0 22H32z"/><rect x="7" y="21" width="50" height="22" rx="11"/><path d="M32 21v22"/></g></symbol>
+        <symbol id="taza" viewBox="0 0 64 64"><path class="relleno" d="M12 26h32v16a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10z"/><path d="M12 26h32v16a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10zM44 30h3a7 7 0 0 1 0 14h-3M22 18c0-4 4-4 4-8M32 18c0-4 4-4 4-8"/></symbol>
+        <symbol id="tirita" viewBox="0 0 64 64"><g transform="rotate(35 32 32)"><rect class="relleno" x="22" y="21" width="20" height="22"/><rect x="5" y="21" width="54" height="22" rx="11"/><path d="M22 21v22M42 21v22M29 28.500v.01M35 28.500v.01M29 35.500v.01M35 35.500v.01"/></g></symbol>
+        <symbol id="luna" viewBox="0 0 64 64"><path class="relleno" d="M50 38A20 20 0 1 1 28 12a16 16 0 0 0 22 26z"/><path d="M50 38A20 20 0 1 1 28 12a16 16 0 0 0 22 26z"/></symbol>
+        <symbol id="corazon" viewBox="0 0 64 64"><path class="relleno" d="M32 54S10 40 10 24a12 12 0 0 1 22-7 12 12 0 0 1 22 7c0 16-22 30-22 30z"/><path d="M32 54S10 40 10 24a12 12 0 0 1 22-7 12 12 0 0 1 22 7c0 16-22 30-22 30z"/></symbol>
+    </svg>
 
-        <!-- Heartbeat background lines -->
-        <div class="ecg-bg">
-            <svg viewBox="0 0 1400 300" preserveAspectRatio="none" class="ecg-svg">
-                <path d="M0,150 L300,150 L320,100 L340,200 L360,130 L380,170 L400,150 L700,150 L720,50 L740,250 L760,120 L780,180 L800,150 L1100,150 L1120,110 L1140,190 L1160,140 L1180,160 L1200,150 L1400,150" />
-            </svg>
-        </div>
-        
-        <!-- Floating medical icons -->
-        <div class="floating-icon icon-1">🩺</div>
-        <div class="floating-icon icon-2">💊</div>
-        <div class="floating-icon icon-3">🩹</div>
-        <div class="floating-icon icon-4">❤️</div>
-        <div class="floating-icon icon-5">☕</div>
+    <!-- Fondo: app.js mueve los dibujos (data-ancho = tamaño en px) -->
+    <div class="fondo" aria-hidden="true">
+        <svg class="dibujo" data-ancho="98"><use href="#fonendo" /></svg>
+        <svg class="dibujo" data-ancho="80"><use href="#taza" /></svg>
+        <svg class="dibujo" data-ancho="70"><use href="#tirita" /></svg>
+        <svg class="dibujo" data-ancho="64"><use href="#capsula" /></svg>
+        <svg class="dibujo" data-ancho="54"><use href="#luna" /></svg>
+        <svg class="dibujo dibujo-rosa" data-ancho="40"><use href="#corazon" /></svg>
+        <svg class="dibujo dibujo-rosa" data-ancho="30"><use href="#corazon" /></svg>
     </div>
 
     <!-- Main Container -->
@@ -43,89 +45,83 @@
         </button>
 
         <!-- Configuration Modal/Overlay -->
-        <div id="settings-panel" class="settings-panel hidden">
+        <div id="settings-panel" class="settings-panel hidden" role="dialog" aria-labelledby="settings-title">
             <div class="settings-content">
-                <h3>Configurar Guardia</h3>
-                <div class="input-group">
-                    <label for="input-end">Fin de la Guardia:</label>
-                    <input type="datetime-local" id="input-end">
+                <h2 id="settings-title">¿Cuándo termina la guardia?</h2>
+
+                <div class="day-row" role="group" aria-label="Día">
+                    <button type="button" id="day-today" class="day">Hoy</button>
+                    <button type="button" id="day-tomorrow" class="day">Mañana</button>
+                    <label id="day-other" class="day"><span id="day-other-text">Otro día</span><input type="date" id="input-date" aria-label="Elegir otro día en el calendario"></label>
                 </div>
-                <div class="settings-actions">
-                    <button id="btn-save" class="btn btn-primary">Guardar</button>
-                    <button id="btn-reset" class="btn btn-secondary">Por Defecto</button>
-                    <button id="btn-close" class="btn btn-text">Cerrar</button>
+
+                <!-- Rueda de hora, como la de una alarma -->
+                <div class="time-picker">
+                    <div id="wheel-hours" class="wheel" role="spinbutton" tabindex="0" aria-label="Hora"></div>
+                    <span class="time-colon" aria-hidden="true">:</span>
+                    <div id="wheel-minutes" class="wheel" role="spinbutton" tabindex="0" aria-label="Minutos"></div>
                 </div>
-                <p class="settings-tip">💡 Introduce cuándo termina la guardia de 24h. El inicio se calculará automáticamente 24h antes. También puedes pasarlo por URL (ej: <code>?end=2026-09-05T08:00</code>)</p>
+
+                <p id="settings-summary" class="settings-summary" aria-live="polite"></p>
+            </div>
+            <div class="settings-actions">
+                <button id="btn-save" class="btn btn-primary">Guardar</button>
+                <button id="btn-close" class="btn">Cerrar</button>
             </div>
         </div>
 
-
         <!-- Main Card -->
         <section class="card">
-            <div class="card-header">
-                <div class="logo-container">
-                    <svg class="heart-pulse-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                    </svg>
-                </div>
-                <h1>Ánimo, mi enfermera favorita ❤️</h1>
-                <p class="subtitle">Control de tiempo de tu guardia de 24 horas</p>
-            </div>
+            <header class="card-header">
+                <h1>Cuenta atrás de tu guardia</h1>
+                <p id="progress-text" class="subtitle">Guardia activa</p>
+            </header>
 
-            <!-- Progress Bar -->
-            <div class="progress-container">
-                <div class="progress-header">
-                    <span id="progress-percent">0% Completado</span>
-                    <span id="progress-text">Guardia activa</span>
-                </div>
-                <div class="progress-bar-wrapper">
-                    <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
-                    <div id="progress-heart" class="progress-heart" style="left: 0%">❤️</div>
-                </div>
-            </div>
-
-            <!-- Countdown Grid -->
+            <!-- Countdown -->
             <div id="countdown-grid" class="countdown-grid">
                 <div class="countdown-item">
                     <span id="hours" class="countdown-value">00</span>
-                    <span class="countdown-label">Horas</span>
+                    <span class="countdown-label">horas</span>
                 </div>
-                <div class="countdown-colon">:</div>
                 <div class="countdown-item">
                     <span id="minutes" class="countdown-value">00</span>
-                    <span class="countdown-label">Minutos</span>
+                    <span class="countdown-label">minutos</span>
                 </div>
-                <div class="countdown-colon">:</div>
-                <div class="countdown-item">
+                <div class="countdown-item countdown-seconds">
                     <span id="seconds" class="countdown-value">00</span>
-                    <span class="countdown-label">Segundos</span>
+                    <span class="countdown-label">seg</span>
                 </div>
             </div>
 
-            <!-- Finished Badge -->
-            <div id="finished-badge" class="finished-badge hidden">
-                <span>¡Guardia Completada! 🎉</span>
-            </div>
+            <!-- Finished message -->
+            <p id="finished-badge" class="finished-badge hidden">¡Guardia completada! 🎉</p>
 
+            <!-- El pulso es la barra de progreso: se colorea hasta el corazón -->
+            <div class="progress-container">
+                <div class="pulse">
+                    <svg class="pulse-line" viewBox="0 0 480 64" aria-hidden="true"><path d="M0,42 h34 l5,-7 l5,7 h6 l5,6 l8,-40 l8,52 l6,-18 h8 l7,-10 l7,10 h21 h34 l5,-7 l5,7 h6 l5,6 l8,-40 l8,52 l6,-18 h8 l7,-10 l7,10 h21 h34 l5,-7 l5,7 h6 l5,6 l8,-40 l8,52 l6,-18 h8 l7,-10 l7,10 h21 h34 l5,-7 l5,7 h6 l5,6 l8,-40 l8,52 l6,-18 h8 l7,-10 l7,10 h21" /></svg>
+                    <div id="progress-bar" class="pulse-done" style="width: 0%">
+                        <svg class="pulse-line" viewBox="0 0 480 64" aria-hidden="true"><path d="M0,42 h34 l5,-7 l5,7 h6 l5,6 l8,-40 l8,52 l6,-18 h8 l7,-10 l7,10 h21 h34 l5,-7 l5,7 h6 l5,6 l8,-40 l8,52 l6,-18 h8 l7,-10 l7,10 h21 h34 l5,-7 l5,7 h6 l5,6 l8,-40 l8,52 l6,-18 h8 l7,-10 l7,10 h21 h34 l5,-7 l5,7 h6 l5,6 l8,-40 l8,52 l6,-18 h8 l7,-10 l7,10 h21" /></svg>
+                    </div>
+                    <div id="progress-heart" class="pulse-heart" style="left: 0%">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.3-8.5-11.4A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 8.5 3.2C20.5 15.700 12 21 12 21z" /></svg>
+                    </div>
+                </div>
+                <div class="shift-times">
+                    <div class="time-block">
+                        <span class="time-label">Empieza</span>
+                        <span id="display-start" class="time-value">--/-- --:--</span>
+                    </div>
+                    <span id="progress-percent" class="progress-percent">0% completado</span>
+                    <div class="time-block time-end">
+                        <span class="time-label">Termina</span>
+                        <span id="display-end" class="time-value">--/-- --:--</span>
+                    </div>
+                </div>
+            </div>
 
             <!-- Motivation Message -->
-            <div class="message-card">
-                <div class="message-icon" id="message-emoji">🩺</div>
-                <p id="motivational-message" class="message-text">Cargando tu guardia...</p>
-            </div>
-
-            <!-- Time Info Footer -->
-            <div class="card-footer">
-                <div class="time-block">
-                    <span class="time-label">Empieza</span>
-                    <span id="display-start" class="time-value">--/-- --:--</span>
-                </div>
-                <div class="footer-divider"></div>
-                <div class="time-block">
-                    <span class="time-label">Termina</span>
-                    <span id="display-end" class="time-value">--/-- --:--</span>
-                </div>
-            </div>
+            <p id="motivational-message" class="message-text">Cargando tu guardia...</p>
         </section>
     </main>
 
