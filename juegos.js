@@ -366,7 +366,7 @@ const GAMES = [
     {
         id: 'cafe',
         title: 'Atrapa el café',
-        help: 'Toca las tazas antes de que caigan. Las grises son descafeinado: restan.',
+        help: 'Toca las tazas antes de que caigan. Las tachadas en rojo son descafeinado: restan.',
         icon: 'taza-color',
         verdicts: [[0, 'Se ha derramado casi todo. Trae la fregona.'], [9, 'Suficiente para abrir un ojo.'], [17, 'Cafeína en niveles óptimos.'], [25, 'La cafetera te pide un autógrafo.']],
         setup(game) {
@@ -375,15 +375,16 @@ const GAMES = [
                 const decaf = Math.random() < 0.22;
                 const size = between(72, 92);
                 const el = game.create('div', decaf ? 'thing cup decaf' : 'thing cup');
-                el.innerHTML = drawing('taza-color') + (decaf ? '<b>descaf.</b>' : '');
-                if (!decaf) el.style.setProperty('--color-relleno', oneOf(PASTELS));
+                el.innerHTML = drawing(decaf ? 'descafeinado' : 'taza-color');
+                // Sin rosa en las tazas buenas: el rojo queda solo para el descafeinado
+                if (!decaf) el.style.setProperty('--color-relleno', oneOf(PASTELS.filter(color => color !== '#f4a59a')));
                 el.style.width = el.style.height = `${size}px`;
                 const cup = { el, size, x: between(4, game.width - size - 4), y: -size, speed: between(150, 210) * (1 + game.progress * 0.9), spin: between(-40, 40), angle: between(-15, 15) };
                 game.onTap(el, event => {
                     if (cup.gone) return;
                     cup.gone = true;
                     game.burst(el);
-                    game.score(decaf ? -1 : 1, event, decaf ? '¡Puaj! −1' : '');
+                    game.score(decaf ? -1 : 1, event, decaf ? '¡Descafeinado! −1' : '');
                 });
                 game.cups.push(cup);
                 game.later(drop, 760 - 360 * game.progress);

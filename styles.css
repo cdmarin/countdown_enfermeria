@@ -629,19 +629,6 @@ body {
 
 /* Café */
 .cup { color: var(--contorno); }
-.cup.decaf { --color-relleno: #c3cbca; }
-
-.cup b {
-    position: absolute;
-    top: 55%;
-    left: 17%;
-    width: 54%;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-align: center;
-    color: #1d504c;
-}
-
 /* Guantes: rosa fuerte cuando están a punto */
 .glove {
     color: var(--contorno);
