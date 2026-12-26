@@ -720,7 +720,8 @@ btnSave.addEventListener('click', () => {
 
 /**
  * Dibujos del fondo: cada uno vaga sin rumbo fijo y cambia de dirección poco a poco.
- * En el móvil no salen de la zona entre la cabecera y la barra de progreso;
+ * En el móvil no salen de la zona entre la cabecera y la barra de progreso, y se
+ * desvanecen al acercarse a los números para no estorbar la lectura;
  * en pantallas grandes usan toda la ventana y rodean la tarjeta.
  */
 function startBackground() {
@@ -747,7 +748,14 @@ function startBackground() {
     function measure() {
         const top = wide.matches ? 0 : headerEl.getBoundingClientRect().bottom;
         const bottom = wide.matches ? window.innerHeight : pulseEl.getBoundingClientRect().top - 8;
-        zone = { top, bottom, width: window.innerWidth, card: wide.matches ? cardEl.getBoundingClientRect() : null };
+        const numbersEl = countdownGridEl.classList.contains('hidden') ? finishedBadgeEl : countdownGridEl;
+        zone = {
+            top,
+            bottom,
+            width: window.innerWidth,
+            card: wide.matches ? cardEl.getBoundingClientRect() : null,
+            numbers: wide.matches ? null : numbersEl.getBoundingClientRect()
+        };
         const scale = wide.matches ? 1.25 : Math.min(1, Math.max(0.55, (bottom - top) / 430));
         items.forEach(item => {
             item.size = item.base * scale;
@@ -759,6 +767,11 @@ function startBackground() {
     const insideCard = (x, y, r) => zone.card && x > zone.card.left - r && x < zone.card.right + r
         && y > zone.card.top - r && y < zone.card.bottom + r;
 
+    // Distancia del borde del dibujo a los números (negativa si los pisa)
+    const numbersGap = (y, size) => zone.numbers
+        ? Math.max(zone.numbers.top - y, y - zone.numbers.bottom) - size / 2
+        : Infinity;
+
     // Reparto inicial al azar: de varios sitios posibles, el más alejado del resto
     function scatter() {
         items.forEach((item, i) => {
@@ -767,7 +780,7 @@ function startBackground() {
                 const x = random(item.r, zone.width - item.r);
                 const y = random(zone.top + item.r, zone.bottom - item.r);
                 let score = Math.min(500, ...items.slice(0, i).map(o => Math.hypot(o.x - x, o.y - y) - o.r - item.r));
-                if (insideCard(x, y, 0)) score -= 1000;
+                if (insideCard(x, y, 0) || numbersGap(y, item.size) < 0) score -= 1000;
                 if (score > best) {
                     best = score;
                     item.x = x;
@@ -803,6 +816,11 @@ function startBackground() {
                 ax += dx / length * 40;
                 ay += dy / length * 40;
             }
+            // En el móvil, los números los empujan hacia arriba o hacia abajo
+            if (numbersGap(item.y, item.size) < 0) {
+                const middle = (zone.numbers.top + zone.numbers.bottom) / 2;
+                ay += item.y < middle ? -40 : 40;
+            }
             item.vx += ax * dt;
             item.vy += ay * dt;
             item.x += item.vx * dt;
@@ -829,6 +847,7 @@ function startBackground() {
     function draw() {
         items.forEach(item => {
             const angle = item.tilt + Math.sin(time * 0.4 + item.phase) * 12;
+            item.el.style.opacity = Math.max(0, Math.min(1, 1 + numbersGap(item.y, item.size) / 16));
             item.el.style.transform = `translate3d(${item.x - item.size / 2}px, ${item.y - item.size / 2}px, 0) rotate(${angle}deg)`;
         });
     }
@@ -856,7 +875,8 @@ function startBackground() {
     draw();
     window.addEventListener('resize', refresh);
     window.addEventListener('scroll', refresh, { passive: true });
-    new ResizeObserver(refresh).observe(cardEl);
+    const observer = new ResizeObserver(refresh);
+    [cardEl, countdownGridEl, finishedBadgeEl].forEach(el => observer.observe(el));
     if (document.fonts) document.fonts.ready.then(refresh);
     requestAnimationFrame(now => {
         last = now;

@@ -36,10 +36,10 @@
         --rosa: #f2647d;
         --fondo-claro: #14403d;
         --fondo-rosa: #35242f;
-        --trazo: #2f625d;
-        --relleno: rgba(79, 192, 178, 0.1);
-        --trazo-rosa: #78424f;
-        --relleno-rosa: rgba(242, 100, 125, 0.12);
+        --trazo: #265450;
+        --relleno: rgba(79, 192, 178, 0.05);
+        --trazo-rosa: #5c3b46;
+        --relleno-rosa: rgba(242, 100, 125, 0.06);
     }
 }
 
